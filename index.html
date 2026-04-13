@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Ultra Portal (Hosted-Ready)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Roboto',sans-serif;background:#eef2f6;}
+.topbar{background:#e31c3d;color:white;padding:10px 20px;display:flex;justify-content:space-between;font-size:14px;}
+.nav{background:#2d0a4a;color:white;padding:15px;display:flex;gap:25px;font-weight:500;flex-wrap:wrap;}
+.nav div{cursor:pointer;}
+.login{width:320px;margin:100px auto;background:white;padding:25px;border-radius:12px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.1);} 
+.container{width:90%;max-width:900px;margin:30px auto;background:#dfe7ee;padding:25px;border-radius:12px;display:none;}
+input{padding:8px;margin:5px;width:80%;}
+.btn{margin-top:10px;padding:10px;border:2px solid #007bff;color:#007bff;border-radius:25px;cursor:pointer;}
+.btn:hover{background:#007bff;color:white;}
+.score-circle{width:120px;height:120px;border-radius:50%;border:10px solid #28a745;display:flex;align-items:center;justify-content:center;margin:20px auto;font-size:32px;background:white;font-weight:bold;}
+.card{background:white;padding:15px;margin:10px 0;border-radius:10px;display:flex;justify-content:space-between;}
+.section-title{font-weight:700;margin-top:20px;}
+@media(max-width:600px){
+ .container{width:95%;}
+ .nav{gap:10px;font-size:13px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><span>English</span><span id="userText">Hello User | Log out</span></div>
+<div class="nav"><div>Tests & results</div><div>Book new test</div><div>Preparation</div><div>Help & contact</div><div>My account</div></div>
+
+<div class="login" id="loginBox">
+<h3>Login</h3>
+<input id="user" placeholder="Username"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<div class="btn" onclick="login()">Login</div>
+</div>
+
+<div class="container" id="main">
+<h2>IELTS Academic: 23 March 2026</h2>
+<p id="nameBox">Name<br>Centre</p>
+
+<div class="score-circle" id="overallScore">0</div>
+
+<div class="section-title">Your full score and explanation</div>
+<div class="card">Listening <input id="l" type="number" step="0.5"></div>
+<div class="card">Reading <input id="r" type="number" step="0.5"></div>
+<div class="card">Writing <input id="w" type="number" step="0.5"></div>
+<div class="card">Speaking <input id="s" type="number" step="0.5"></div>
+<div class="card"><b>Overall Band</b><b id="overall">0</b></div>
+
+<div class="btn" onclick="calc()">Save Result</div>
+<div class="btn" onclick="downloadPDF()">Download TRF PDF</div>
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+function login(){
+ let u=document.getElementById('user').value;
+ let p=document.getElementById('pass').value;
+ if(u && p){
+  localStorage.setItem('user',u);
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('main').style.display='block';
+  document.getElementById('userText').innerText='Hello '+u+' | Log out';
+  document.getElementById('nameBox').innerText=u+'\nBritish Council Dhaka';
+  load();
+ } else alert('Enter login');
+}
+
+function calc(){
+ let l=+document.getElementById('l').value||0;
+ let r=+document.getElementById('r').value||0;
+ let w=+document.getElementById('w').value||0;
+ let s=+document.getElementById('s').value||0;
+ let o=((l+r+w+s)/4).toFixed(1);
+ document.getElementById('overall').innerText=o;
+ document.getElementById('overallScore').innerText=o;
+ localStorage.setItem('scores',JSON.stringify({l,r,w,s}));
+}
+
+function load(){
+ let u=localStorage.getItem('user');
+ if(u){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('main').style.display='block';
+  document.getElementById('userText').innerText='Hello '+u+' | Log out';
+  document.getElementById('nameBox').innerText=u+'\nBritish Council Dhaka';
+ }
+ let data=localStorage.getItem('scores');
+ if(data){
+  let sc=JSON.parse(data);
+  document.getElementById('l').value=sc.l;
+  document.getElementById('r').value=sc.r;
+  document.getElementById('w').value=sc.w;
+  document.getElementById('s').value=sc.s;
+  calc();
+ }
+}
+
+function downloadPDF(){
+ let doc=new jsPDF();
+ let o=document.getElementById('overall').innerText;
+ let l=document.getElementById('l').value;
+ let r=document.getElementById('r').value;
+ let w=document.getElementById('w').value;
+ let s=document.getElementById('s').value;
+ let name=localStorage.getItem('user')||'Candidate';
+
+ doc.setFontSize(18);
+ doc.text('IELTS Test Report Form',50,20);
+ doc.setFontSize(12);
+ doc.text('Name: '+name,20,40);
+ doc.text('Centre: British Council Dhaka',20,50);
+
+ doc.rect(15,30,180,100);
+
+ doc.text('Listening: '+l,20,70);
+ doc.text('Reading: '+r,20,80);
+ doc.text('Writing: '+w,20,90);
+ doc.text('Speaking: '+s,20,100);
+ doc.setFontSize(14);
+ doc.text('Overall Band Score: '+o,20,120);
+
+ doc.save('IELTS_TRF.pdf');
+}
+
+load();
+</script>
+
+</body>
+</html>
